@@ -2724,9 +2724,11 @@ function imprimirPresupuesto() {
   abrirDocDF('Presupuesto ' + numero + ' · ' + (r.nombre || ''), h, 'NIMANSANMON S.L. · CIF B37297223 · Ctra. Salamanca–Alba de Tormes km 17 · 37800 Alba de Tormes (Salamanca)<br>reservas@donfadrique.com · 923 37 00 76 · WhatsApp 650 488 113 · www.donfadrique.com');
 }
 
+// La orden se abre como PDF A4 hecho en el servidor: así sale en A4 en cualquier móvil, tablet u ordenador
 function imprimirOrden() {
   var r = S.ordenReserva;
   if (!r) return;
+  if (r.id) { var w = window.open('/api/reservas/' + r.id + '/orden-a4.pdf', '_blank'); if (w) return; location.href = '/api/reservas/' + r.id + '/orden-a4.pdf'; return; }
   var evento = EVENTOS_D[r.tipo_evento] || r.tipo_evento || '';
   var h = '<div class="tit"><div><div class="etq">ORDEN DE SERVICIO' + (evento ? ' · ' + escD(evento).toUpperCase() : '') + '</div><h1>' + escD(r.nombre) + '</h1></div>'
     + '<div class="datos">' + fmtFechaCorta(r.fecha) + (r.hora ? '<br>' + escD(r.hora) + ' h' : '') + '<br>' + escD(SALONES_D[r.salon] || r.salon || '') + '</div></div>';

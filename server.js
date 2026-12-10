@@ -540,6 +540,8 @@ const PERMISOS = require('./permisos');
 PERMISOS.iniciar(db);
 app.use('/api', PERMISOS.middleware(db));
 PERMISOS.montar(app, db);
+// Orden de servicio en PDF A4 (diseño de las proformas)
+require('./orden_a4').montar(app, db);
 // Páginas de la app de reservas: sin permiso de Reservas se vuelve a la portada
 function paginaReservas(req, res, next) {
   const u = usuarioSesion(req);
