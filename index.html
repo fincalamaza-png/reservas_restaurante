@@ -289,7 +289,7 @@ body{font-family:-apple-system,sans-serif;background:#f0ede8;height:100vh;overfl
 </div>
 
 <div class="page" id="p-listado">
-  <div class="top"><button class="back" onclick="irA('p-home')">&#8592;</button><div style="flex:1;font-size:15px;font-weight:600">Listado del dia</div><button onclick="window.print()" style="background:none;border:none;color:#1a1a1a;font-size:20px;cursor:pointer">&#128424;</button></div>
+  <div class="top"><button class="back" onclick="irA('p-home')">&#8592;</button><div style="flex:1;font-size:15px;font-weight:600">Listado del dia</div><button onclick="imprimirListadoDia()" style="background:none;border:none;color:#1a1a1a;font-size:20px;cursor:pointer">&#128424;</button></div>
   <div class="content" id="listado-body"></div>
   <div class="bot">
     <button class="bn" onclick="irA('p-home')"><span style="font-size:20px">&#128197;</span>Hoy</button>
@@ -2640,88 +2640,155 @@ function enviarPresupuesto() {
     });
 }
 
+// ── DOCUMENTOS A4 CON EL DISEÑO DE DON FADRIQUE (mismo estilo que las proformas) ──
+function escD(t){ return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function eurD(n){ return (Number(n) || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
+var SALONES_D = { bodega: 'Salón Bodega', cristalera: 'La Cristalera', cayetana: 'Salón Cayetana', cupula: 'La Cúpula' };
+var EVENTOS_D = { boda: 'Boda', comunion: 'Comunión', familiar: 'Grupo familiar', turista: 'Grupo turista' };
+var CSS_DOC_DF = ''
+  + '@font-face{font-family:Jost;font-weight:300;src:url(/fonts/jost-latin-300-normal.woff2) format("woff2")}'
+  + '@font-face{font-family:Jost;font-weight:400;src:url(/fonts/jost-latin-400-normal.woff2) format("woff2")}'
+  + '@font-face{font-family:Jost;font-weight:500;src:url(/fonts/jost-latin-500-normal.woff2) format("woff2")}'
+  + '@page{size:A4 portrait;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#eee}'
+  + 'body{font-family:Jost,Helvetica Neue,Arial,sans-serif;color:#1a1a1a;font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+  + '.hoja{width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:14mm 18mm 22mm;position:relative}'
+  + '@media screen{.hoja{margin:12px auto;box-shadow:0 2px 12px rgba(0,0,0,.15)}}@media print{html,body{background:#fff}.hoja{margin:0}.barra{display:none}}'
+  + '.barra{position:sticky;top:0;background:#1a1a1a;padding:10px;text-align:center;z-index:5}.barra button{background:#9C7240;color:#fff;border:0;border-radius:8px;padding:10px 22px;font:500 14px Jost,Arial;cursor:pointer;margin:0 4px}.barra button.s{background:#555}'
+  + '.cab{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:.8pt solid #9C7240;padding-bottom:4mm}'
+  + '.marca{font-weight:300;font-size:18pt;letter-spacing:.5em}.marca-sub{font-weight:300;font-size:7pt;color:#777;letter-spacing:.08em;margin-top:1.5mm}'
+  + '.premios{display:flex;gap:3mm;align-items:center}.premios img{height:10mm;width:auto}'
+  + '.tit{display:flex;justify-content:space-between;align-items:flex-start;margin-top:8mm}'
+  + '.etq{color:#9C7240;font-size:8.5pt;letter-spacing:.04em}.tit h1{font-weight:300;font-size:22pt;margin:2mm 0 0;line-height:1.15}'
+  + '.datos{text-align:right;color:#777;font-size:9.5pt;line-height:1.6;white-space:nowrap;padding-left:8mm}'
+  + '.cajas{display:flex;gap:6mm;margin-top:6mm}.caja{flex:1;background:#F7F4EE;border-radius:2mm;padding:4.5mm 5mm}'
+  + '.caja b{display:block;color:#9C7240;font-size:7.5pt;font-weight:500;letter-spacing:.04em;margin-bottom:1.5mm}.caja .p{font-size:10pt}.caja .s{color:#777;font-weight:300;font-size:9pt;line-height:1.5}'
+  + 'table.lin{width:100%;border-collapse:collapse;margin-top:7mm}table.lin th{font-size:7pt;font-weight:500;color:#777;text-align:left;padding:0 0 2mm;border-bottom:.8pt solid #9C7240;letter-spacing:.03em}'
+  + 'table.lin td{padding:2.4mm 0 2.6mm;border-bottom:.5pt solid #e3ddd2;vertical-align:top;font-size:10.5pt}table.lin .r{text-align:right;white-space:nowrap;padding-left:4mm}'
+  + 'table.lin small{display:block;color:#777;font-weight:300;font-size:8.8pt;margin-top:.6mm}'
+  + '.tots{margin:6mm 0 0 auto;width:85mm}.tots div{display:flex;justify-content:space-between;font-weight:300;color:#777;padding:1mm 0}.tots div span:last-child{color:#1a1a1a}'
+  + '.tots .t{background:#F7F4EE;border-radius:2mm;padding:3mm 4mm;margin-top:2mm;font-weight:500;font-size:12pt;color:#1a1a1a}'
+  + '.cols{display:flex;gap:10mm;margin-top:7mm}.cols>div{flex:1}.cols b,.sec{display:block;color:#9C7240;font-size:7.5pt;font-weight:500;letter-spacing:.04em;margin-bottom:1.5mm}'
+  + '.cols p{margin:0;font-weight:300;font-size:9pt;line-height:1.55}'
+  + '.sec{margin-top:6mm}.platos{width:100%;border-collapse:collapse}.platos td{padding:2.2mm 0;border-bottom:.5pt solid #e3ddd2;vertical-align:top}'
+  + '.platos td.l{width:38mm;color:#777;font-weight:300;font-size:9pt;padding-top:2.6mm}.platos td.v{font-size:11pt}.platos tr.oro td{color:#9C7240}'
+  + '.alerg{border:.8pt solid #c0392b;border-radius:2mm;padding:3.5mm 5mm;margin-top:7mm}.alerg b{display:block;color:#c0392b;font-size:7.5pt;font-weight:500;letter-spacing:.04em}.alerg div{color:#c0392b;font-size:12pt;margin-top:1mm}'
+  + '.firmas{display:flex;gap:16mm;margin-top:5mm}.firmas>div{flex:1;text-align:center}.firmas b{display:block;color:#9C7240;font-size:7.5pt;font-weight:500;letter-spacing:.04em}'
+  + '.firmas .f{height:17mm;border-bottom:.5pt solid #999;display:flex;align-items:flex-end;justify-content:center}.firmas img{max-height:19mm}.firmas span{display:block;font-size:9pt;font-weight:300;margin-top:1.5mm}'
+  + '.lugar{text-align:center;color:#777;font-weight:300;font-size:9pt;margin-top:6mm}'
+  + '.pie{position:absolute;left:18mm;right:18mm;bottom:9mm;text-align:center;font-size:7.3pt;font-weight:300;color:#777;line-height:1.6}'
+  + 'tr{page-break-inside:avoid}';
+// Abre el documento en una ventana lista para imprimir o guardar en PDF
+function abrirDocDF(titulo, cuerpo, pie){
+  var html = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escD(titulo) + '</title><style>' + CSS_DOC_DF + '</style></head><body>'
+    + '<div class="barra"><button onclick="window.print()">Imprimir / PDF</button><button class="s" onclick="window.close()">Cerrar</button></div>'
+    + '<div class="hoja"><div class="cab"><div><div class="marca">DONFADRIQUE</div><div class="marca-sub">HOTEL · RESTAURANTE · ALBA DE TORMES · SALAMANCA</div></div>'
+    + '<div class="premios"><img src="' + LOGO_MICHELIN + '"><img src="' + LOGO_REPSOL + '"><img src="' + LOGO_TIERRA + '"></div></div>'
+    + cuerpo + '<div class="pie">' + (pie || 'Don Fadrique · Ctra. Salamanca–Alba de Tormes km 17 · 37800 Alba de Tormes (Salamanca)<br>reservas@donfadrique.com · 923 37 00 76 · WhatsApp 650 488 113 · www.donfadrique.com') + '</div></div>'
+    + '<script>(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(function(){window.print();},350);});<\/script></body></html>';
+  var win = window.open('', '_blank');
+  if (!win) { alert('Permite las ventanas emergentes para imprimir'); return; }
+  win.document.open(); win.document.write(html); win.document.close(); win.focus();
+}
+
 function imprimirPresupuesto() {
   var r = presupReserva;
   if (!r) return;
-  var ev = {boda:'Boda',comunion:'Comunion',familiar:'Grupo familiar',turista:'Grupo turista'};
-  var salones = {bodega:'Bodega',cristalera:'Cristalera',cayetana:'Salon Cayetana',cupula:'Salon Cupula'};
   var firmante = document.getElementById('p-firmante').value;
   var obs = document.getElementById('p-obs').value;
   var numero = document.getElementById('p-numero').value;
-  var pagoOpt = document.getElementById('p-pago');
-  var pagoTexto = pagoOpt ? pagoOpt.options[pagoOpt.selectedIndex].text : '';
   var sub = presupLineas.reduce(function(s,l){return s+(l.qty||0)*(l.precio||0);},0);
-  var iva = sub*0.10; var tot = sub+iva;
-  var firmaRest = obtenerFirma('restaurante');
-  var firmaCli = obtenerFirma('cliente');
-  var hoy = new Date().toLocaleDateString('es-ES');
-
-  var lineasHtml = presupLineas.map(function(l){
-    return '<tr><td>'+l.desc+'</td><td style="text-align:center">'+l.qty+'</td><td style="text-align:right">'+((l.precio||0).toFixed(2))+' €</td><td style="text-align:right">'+((l.qty||0)*(l.precio||0)).toFixed(2)+' €</td></tr>';
-  }).join('');
-
-  var html = '<div class="presup-doc presup-print" id="presup-doc-a4">';
-  html += '<div class="presup-header">';
-  html += '<div class="presup-brand"><div class="brand-rest">R E S T A U R A N T E</div><div class="brand-name">DON FADRIQUE</div><div class="brand-sub">H O T E L R E S T A U R A N T E &nbsp;&middot;&nbsp; A L B A D E T O R M E S</div></div>';
-  html += '<div class="presup-title-block"><div class="p-title">PRESUPUESTO</div><div class="p-num">Nº '+numero+'</div>';
-  html += '<div class="presup-logos"><img src="'+LOGO_MICHELIN+'"><img src="'+LOGO_REPSOL+'"><img src="'+LOGO_TIERRA+'"></div></div>';
-  html += '</div><hr class="presup-divider">';
-  html += '<div class="presup-meta">';
-  html += '<div class="presup-meta-field"><label>Cliente</label><strong>'+r.nombre+'</strong></div>';
-  html += '<div class="presup-meta-field"><label>Fecha evento</label><strong>'+fmtFechaCorta(r.fecha)+'</strong></div>';
-  html += '<div class="presup-meta-field"><label>Salon</label><strong>'+(salones[r.salon]||r.salon)+'</strong></div>';
-  html += '<div class="presup-meta-field"><label>Personas</label><strong>'+r.pax+' pax</strong></div>';
-  html += '</div>';
-  html += '<table class="presup-table"><thead><tr><th>Concepto</th><th>Uds.</th><th>Precio unit.</th><th>Total</th></tr></thead><tbody>'+lineasHtml+'</tbody></table>';
-  html += '<table class="presup-totales"><tr><td>Subtotal</td><td style="text-align:right">'+sub.toFixed(2)+' €</td></tr>';
-  html += '<tr><td style="color:#888">IVA (10%)</td><td style="text-align:right;color:#888">'+iva.toFixed(2)+' €</td></tr>';
-  html += '<tr class="total-row"><td>TOTAL</td><td style="text-align:right">'+tot.toFixed(2)+' €</td></tr></table>';
-  if (obs) html += '<div class="presup-obs"><strong>Observaciones:</strong> '+obs+'</div>';
+  var iva = Math.round(sub * 10) / 100, tot = sub + iva;
+  var firmaRest = obtenerFirma('restaurante'), firmaCli = obtenerFirma('cliente');
   var pagoOpt = document.getElementById('p-pago');
-  var pagoSel = pagoOpt ? pagoOpt.selectedIndex : 0;
   var pagosTextos = [
     'Transferencia bancaria, tarjeta, Bizum o efectivo en las 24 horas siguientes al evento.',
     'Transferencia bancaria, tarjeta, Bizum o efectivo 3 días antes del banquete.',
-    '50% mediante transferencia bancaria, tarjeta, Bizum o efectivo 10 días antes del banquete. 50% restante mediante transferencia bancaria, tarjeta, Bizum o efectivo en las 24 horas siguientes al banquete.'
+    '50 % mediante transferencia, tarjeta, Bizum o efectivo 10 días antes del banquete; el 50 % restante en las 24 horas siguientes.'
   ];
-  var pagoTextoImp = pagosTextos[pagoSel] || pagosTextos[0];
-  html += '<div class="presup-conds">';
-  html += '<table style="width:100%;border-collapse:collapse;font-size:10px;font-family:sans-serif;margin-bottom:8px">';
-  html += '<tr><td style="padding:3px 8px;font-weight:700;color:#333;white-space:nowrap;width:1%">Empresa:</td><td style="padding:3px 8px">NIMANSANMON S.L.</td>';
-  html += '<td style="padding:3px 8px;font-weight:700;color:#333;white-space:nowrap;width:1%">CIF:</td><td style="padding:3px 8px">B37297223</td></tr>';
-  html += '<tr><td style="padding:3px 8px;font-weight:700;color:#333">Forma de pago:</td><td style="padding:3px 8px" colspan="3">' + pagoTextoImp + '</td></tr>';
-  html += '<tr><td style="padding:3px 8px;font-weight:700;color:#333">Comensales:</td><td style="padding:3px 8px" colspan="3">El número de comensales facturados será el indicado 7 días antes del banquete.</td></tr>';
-  html += '<tr><td style="padding:3px 8px;font-weight:700;color:#333">Validez:</td><td style="padding:3px 8px" colspan="3">Este presupuesto tiene una validez de 30 días desde su fecha de emisión.</td></tr>';
-  html += '<tr><td style="padding:3px 8px;font-weight:700;color:#333">IVA:</td><td style="padding:3px 8px" colspan="3">Los precios indicados no incluyen IVA (10%).</td></tr>';
-  html += '</table></div>';
-  html += '<div class="presup-divider2"></div>';
-  var fechaEvento = new Date(r.fecha + 'T12:00:00');
-  var diaFirma = fechaEvento.toLocaleDateString('es-ES', {day:'numeric'});
-  var mesFirma = fechaEvento.toLocaleDateString('es-ES', {month:'long'});
-  var anioFirma = fechaEvento.getFullYear();
-  html += '<p style="font-size:11px;color:#555;text-align:center;margin-bottom:16px;font-family:sans-serif">En Alba de Tormes, a <strong>' + diaFirma + '</strong> de <strong>' + mesFirma + '</strong> de <strong>' + anioFirma + '</strong></p>';
-  html += '<div class="presup-firmas">';
-  html += '<div class="presup-firma-box"><div class="f-label">Firma del restaurante</div>';
-  html += (firmaRest ? '<img src="'+firmaRest+'" style="height:60px;border-bottom:1px solid #333;display:block;margin:0 auto">' : '<div style="height:60px;border-bottom:1px solid #ccc"></div>');
-  html += '<div class="f-name">'+firmante+'</div></div>';
-  html += '<div class="presup-firma-box"><div class="f-label">Firma del cliente</div>';
-  html += (firmaCli ? '<img src="'+firmaCli+'" style="height:60px;border-bottom:1px solid #333;display:block;margin:0 auto">' : '<div style="height:60px;border-bottom:1px solid #ccc"></div>');
-  html += '<div class="f-name">'+r.nombre+'</div></div>';
-  html += '</div>';
-  html += '<div class="presup-footer"><span>Don Fadrique &middot; Alba de Tormes &middot; '+hoy+'</span><div class="presup-logos"><img src="'+LOGO_MICHELIN+'"><img src="'+LOGO_REPSOL+'"><img src="'+LOGO_TIERRA+'"></div></div>';
-  html += '</div>';
+  var pago = pagosTextos[pagoOpt ? pagoOpt.selectedIndex : 0] || pagosTextos[0];
+  var evento = EVENTOS_D[r.tipo_evento] || r.tipo_evento || 'Evento';
+  var h = '<div class="tit"><div><div class="etq">PRESUPUESTO</div><h1>' + escD(evento) + (r.nombre ? ' · ' + escD(r.nombre) : '') + '</h1></div>'
+    + '<div class="datos">Nº ' + escD(numero) + '<br>Fecha: ' + fmtFechaCorta(new Date().toISOString().slice(0, 10)) + '<br>Evento: ' + fmtFechaCorta(r.fecha) + (r.hora ? '<br>' + escD(r.hora) + ' h' : '') + '</div></div>';
+  h += '<div class="cajas"><div class="caja"><b>EMITE</b><div class="p">NIMANSANMON S.L.</div><div class="s">CIF B37297223<br>Ctra. Salamanca–Alba de Tormes km 17<br>37800 Alba de Tormes (Salamanca)</div></div>'
+    + '<div class="caja"><b>CLIENTE</b><div class="p">' + escD(r.nombre) + '</div><div class="s">' + [r.tel, r.email].filter(Boolean).map(escD).join(' · ')
+    + (r.tel || r.email ? '<br>' : '') + escD(SALONES_D[r.salon] || r.salon || '') + (r.pax ? ' · ' + r.pax + ' personas' : '') + '</div></div></div>';
+  h += '<table class="lin"><tr><th>CONCEPTO</th><th class="r">CANT.</th><th class="r">PRECIO</th><th class="r">IMPORTE</th></tr>'
+    + presupLineas.map(function(l){ return '<tr><td>' + escD(l.desc) + '</td><td class="r">' + escD(l.qty) + '</td><td class="r">' + eurD(l.precio) + '</td><td class="r">' + eurD((l.qty||0)*(l.precio||0)) + '</td></tr>'; }).join('') + '</table>';
+  h += '<div class="tots"><div><span>Base imponible</span><span>' + eurD(sub) + '</span></div><div><span>IVA 10 %</span><span>' + eurD(iva) + '</span></div><div class="t"><span>TOTAL</span><span>' + eurD(tot) + '</span></div></div>';
+  h += '<div class="cols"><div><b>FORMA DE PAGO</b><p>' + escD(pago) + '</p></div><div><b>CONDICIONES</b><p>Los precios no incluyen el 10 % de IVA.<br>Comensales facturados: los indicados 7 días antes del evento.<br>Validez: 30 días desde la fecha de emisión.' + (r.alergias ? '<br>Alergias: ' + escD(r.alergias) + '.' : '') + '</p></div></div>';
+  if (obs) h += '<div class="sec">OBSERVACIONES</div><div style="font-weight:300;font-size:9.5pt;line-height:1.55">' + escD(obs) + '</div>';
+  var fe = new Date(r.fecha + 'T12:00:00');
+  h += '<div class="lugar">En Alba de Tormes, a ' + fe.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) + '</div>';
+  h += '<div class="firmas"><div><b>FIRMA DEL RESTAURANTE</b><div class="f">' + (firmaRest ? '<img src="' + firmaRest + '">' : '') + '</div><span>' + escD(firmante) + '</span></div>'
+    + '<div><b>FIRMA DEL CLIENTE</b><div class="f">' + (firmaCli ? '<img src="' + firmaCli + '">' : '') + '</div><span>' + escD(r.nombre) + '</span></div></div>';
+  abrirDocDF('Presupuesto ' + numero + ' · ' + (r.nombre || ''), h, 'NIMANSANMON S.L. · CIF B37297223 · Ctra. Salamanca–Alba de Tormes km 17 · 37800 Alba de Tormes (Salamanca)<br>reservas@donfadrique.com · 923 37 00 76 · WhatsApp 650 488 113 · www.donfadrique.com');
+}
 
-  // Abrir en ventana nueva para impresion A4 limpia
-  var win = window.open('', '_blank');
-  var css = '';
-  // CSS del presupuesto
-  document.querySelectorAll('style').forEach(function(s){ css += s.textContent; });
-  win.document.write('<html><head><meta charset="UTF-8"><style>@page{size:A4 portrait;margin:0}body{margin:0;padding:0;background:white}' + css + '</style></head><body>');
-  win.document.write(html);
-  win.document.write('</body></html>');
-  win.document.close();
-  win.focus();
-  setTimeout(function(){ win.print(); }, 600);
+function imprimirOrden() {
+  var r = S.ordenReserva;
+  if (!r) return;
+  var evento = EVENTOS_D[r.tipo_evento] || r.tipo_evento || '';
+  var h = '<div class="tit"><div><div class="etq">ORDEN DE SERVICIO' + (evento ? ' · ' + escD(evento).toUpperCase() : '') + '</div><h1>' + escD(r.nombre) + '</h1></div>'
+    + '<div class="datos">' + fmtFechaCorta(r.fecha) + (r.hora ? '<br>' + escD(r.hora) + ' h' : '') + '<br>' + escD(SALONES_D[r.salon] || r.salon || '') + '</div></div>';
+  h += '<div class="cajas"><div class="caja"><b>ADULTOS</b><div class="p" style="font-size:16pt;font-weight:300">' + (r.pax || 0) + '</div></div>'
+    + (r.ninos > 0 ? '<div class="caja"><b>NIÑOS</b><div class="p" style="font-size:16pt;font-weight:300">' + r.ninos + '</div></div>' : '')
+    + '<div class="caja"><b>MONTAJE</b><div class="p">' + escD(r.montaje ? r.montaje.charAt(0).toUpperCase() + r.montaje.slice(1) : 'Imperial') + '</div></div>'
+    + '<div class="caja"><b>SALÓN</b><div class="p">' + escD(SALONES_D[r.salon] || r.salon || '—') + '</div></div></div>';
+  var filas = [];
+  var fila = function(l, v, oro){ filas.push('<tr' + (oro ? ' class="oro"' : '') + '><td class="l">' + l + '</td><td class="v">' + v + '</td></tr>'); };
+  if (r.coctel) fila('Cóctel', escD(r.coctel_det || 'Sí'), 1);
+  if (r.copas) fila('Copas de cava', 'Sí', 1);
+  if (r.entrantes) {
+    try {
+      var ent = JSON.parse(r.entrantes || '[]');
+      if (Array.isArray(ent) && ent.some(function(e){ return e.texto; })) {
+        var ct = ent.filter(function(e){ return e.texto; });
+        ct.forEach(function(e, i){ fila(ct.length === 1 ? 'Entrante' : 'Entrante ' + (i + 1), escD(e.texto) + (e.compartir ? ' <small style="color:#777">(para compartir)</small>' : '')); });
+      } else fila('Entrantes', escD(entrantesToTexto(r.entrantes)));
+    } catch (ex) { fila('Entrantes', escD(r.entrantes)); }
+  }
+  if (r.platos_principales) {
+    if (r.sorbete) fila('Sorbete', 'Sí');
+    try { JSON.parse(r.platos_principales || '[]').filter(function(p){ return p.texto; }).forEach(function(p){ fila('Plato principal', escD(p.texto) + (p.cantidad ? ' <small style="color:#777">(' + p.cantidad + ' pax)</small>' : '')); }); } catch (e) {}
+  } else {
+    if (r.pescado) fila('Pescado', escD(r.pescado));
+    if (r.sorbete) fila('Sorbete', 'Sí');
+    if (r.carne) fila('Carne', escD(r.carne));
+  }
+  if (r.postre) fila('Postre', escD(r.postre));
+  if (r.ninos > 0 && (r.menu_ninos_entrante || r.menu_ninos_principal || r.menu_ninos_postre)) {
+    if (r.menu_ninos_entrante) fila('Niños · entrante', escD(r.menu_ninos_entrante));
+    if (r.menu_ninos_principal) fila('Niños · principal', escD(r.menu_ninos_principal));
+    if (r.menu_ninos_postre) fila('Niños · postre', escD(r.menu_ninos_postre));
+  }
+  if (filas.length) h += '<div class="sec">MENÚ</div><table class="platos">' + filas.join('') + '</table>';
+  var vinos = [['Vino blanco', r.vino_blanco], ['Vino tinto', r.vino_tinto], ['Cava', r.vino_cava], ['Otro', r.vino_extra]].filter(function(v){ return v[1]; });
+  if (vinos.length) h += '<div class="sec">BODEGA</div><div class="cajas" style="margin-top:0">' + vinos.map(function(v){ return '<div class="caja"><b>' + v[0].toUpperCase() + '</b><div class="p">' + escD(v[1]) + '</div></div>'; }).join('') + '</div>';
+  if (r.alergias) h += '<div class="alerg"><b>ALERGIAS E INTOLERANCIAS</b><div>' + escD(r.alergias) + '</div></div>';
+  if (r.obs) h += '<div class="sec">OBSERVACIONES</div><div style="font-weight:300;font-size:10pt;line-height:1.55">' + escD(r.obs) + '</div>';
+  abrirDocDF('Orden de servicio · ' + (r.nombre || ''), h);
+}
+
+function imprimirListadoDia() {
+  fetch('/api/reservas?fecha=' + S.dia).then(function(x){ return x.json(); }).then(function(data){
+    data = (data || []).filter(function(r){ return r.estado !== 'cancelada'; }).sort(function(a, b){ return String(a.hora || '').localeCompare(String(b.hora || '')); });
+    var pax = data.reduce(function(s, r){ return s + (r.pax || 0) + (r.ninos || 0); }, 0);
+    var d = new Date(S.dia + 'T12:00:00');
+    var h = '<div class="tit"><div><div class="etq">LISTADO DEL DÍA · RESTAURANTE</div><h1>' + d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(/^./, function(c){ return c.toUpperCase(); }) + '</h1></div>'
+      + '<div class="datos">' + data.length + ' reservas<br>' + pax + ' comensales</div></div>';
+    if (!data.length) h += '<p style="margin-top:10mm;color:#777">Sin reservas para este día.</p>';
+    else h += '<table class="lin"><tr><th>HORA</th><th>CLIENTE</th><th>SALÓN</th><th class="r">PAX</th><th style="padding-left:4mm">ESTADO</th></tr>' + data.map(function(r){
+      var sal = (SALONES_D[r.salon] || r.salon || '') + (r.tipo === 'carta' && r.mesa ? ' · Mesa ' + r.mesa : '');
+      var notas = [];
+      if (r.tipo === 'evento') notas.push(escD(EVENTOS_D[r.tipo_evento] || r.tipo_evento || 'Evento'));
+      if (r.obs) notas.push(escD(r.obs));
+      return '<tr><td style="font-weight:500;width:16mm">' + escD(r.hora || '') + '</td><td>' + escD(r.nombre) + (r.tel ? ' <span style="color:#777;font-weight:300;font-size:9pt">· ' + escD(r.tel) + '</span>' : '')
+        + (notas.length ? '<small>' + notas.join(' · ') + '</small>' : '') + (r.alergias ? '<small style="color:#c0392b">Alergias: ' + escD(r.alergias) + '</small>' : '') + '</td>'
+        + '<td style="color:#777;font-weight:300;font-size:9.5pt">' + escD(sal) + '</td><td class="r">' + (r.pax || 0) + (r.ninos > 0 ? ' <span style="color:#777;font-size:9pt">+' + r.ninos + ' niños</span>' : '') + '</td>'
+        + '<td style="color:#777;font-weight:300;font-size:9pt;padding-left:4mm">' + escD(r.estado || '') + '</td></tr>';
+    }).join('') + '</table><div style="display:flex;justify-content:space-between;margin-top:5mm;font-size:10pt"><span>Total: ' + data.length + ' reservas · ' + pax + ' comensales</span></div>';
+    abrirDocDF('Listado del día · ' + S.dia, h);
+  });
 }
 
 // ── FIRMAS CANVAS ────────────────────────────────────────────────
@@ -2781,60 +2848,6 @@ function dibujarFirmaEnCanvas(tipo, dataUrl) {
   var img = new Image();
   img.onload = function() { canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height); };
   img.src = dataUrl;
-}
-
-function imprimirOrden() {
-  var body = document.getElementById('orden-doc-body');
-  if (!body) return;
-  var win = window.open('', '_blank');
-  win.document.write('<html><head><meta charset="UTF-8"><style>');
-  win.document.write('@page{size:A4 portrait;margin:0}');
-  win.document.write('*{box-sizing:border-box}');
-  win.document.write('@font-face{font-family:\'Jost\';font-weight:200;font-display:block;src:url(\'/fonts/jost-latin-200-normal.woff2\') format(\'woff2\')}@font-face{font-family:\'Jost\';font-weight:300;font-display:block;src:url(\'/fonts/jost-latin-300-normal.woff2\') format(\'woff2\')}@font-face{font-family:\'Jost\';font-weight:300;font-style:italic;font-display:block;src:url(\'/fonts/jost-latin-300-italic.woff2\') format(\'woff2\')}@font-face{font-family:\'Jost\';font-weight:400;font-display:block;src:url(\'/fonts/jost-latin-400-normal.woff2\') format(\'woff2\')}@font-face{font-family:\'Jost\';font-weight:500;font-display:block;src:url(\'/fonts/jost-latin-500-normal.woff2\') format(\'woff2\')}@font-face{font-family:\'Jost\';font-weight:600;font-display:block;src:url(\'/fonts/jost-latin-600-normal.woff2\') format(\'woff2\')}@font-face{font-family:\'Jost\';font-weight:700;font-display:block;src:url(\'/fonts/jost-latin-700-normal.woff2\') format(\'woff2\')}');
-  win.document.write('body{margin:0;padding:0;background:white;font-family:Jost,Helvetica Neue,Helvetica,Arial,sans-serif;color:#1a1a1a}*{font-family:Jost,Helvetica Neue,Helvetica,Arial,sans-serif!important}');
-  win.document.write('.orden-doc{width:210mm;min-height:297mm;padding:16mm 18mm;background:white}');
-  win.document.write('.orden-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}');
-  win.document.write('.orden-brand .brand-rest{font-size:9px;letter-spacing:3px;color:#666;font-family:sans-serif}');
-  win.document.write('.brand-name{font-size:26px;font-weight:900;color:#1a1a1a;letter-spacing:2px;font-family:sans-serif;margin:0}');
-  win.document.write('.brand-sub{font-size:9px;letter-spacing:2px;color:#666;font-family:sans-serif}');
-  win.document.write('.orden-title-block{text-align:right}');
-  win.document.write('.orden-title{font-size:20px;font-weight:700;color:#b8965a;letter-spacing:2px;font-family:sans-serif}');
-  win.document.write('.orden-tipo{font-size:13px;color:#666;font-family:sans-serif}');
-  win.document.write('.orden-logos{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:6px}');
-  win.document.write('.orden-logos img{height:24px;width:auto}');
-  win.document.write('.orden-divider{border:none;border-top:2px solid #b8965a;margin:10px 0 16px}');
-  win.document.write('.orden-divider2{border:none;border-top:1px solid #e0dcd6;margin:12px 0}');
-  win.document.write('.orden-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:24px}');
-  win.document.write('.orden-field label{font-size:8px;letter-spacing:2px;color:#888;font-family:sans-serif;text-transform:uppercase;display:block;margin-bottom:2px}');
-  win.document.write('.orden-field strong{font-size:14px;font-family:sans-serif}');
-  win.document.write('.orden-field strong.big{font-size:20px}');
-  win.document.write('.orden-menu-title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}');
-  win.document.write('.orden-menu-title span{font-size:9px;letter-spacing:2px;color:#888;font-family:sans-serif;text-transform:uppercase}');
-  win.document.write('.orden-menu-title em{font-size:13px;color:#444;font-family:sans-serif}');
-  win.document.write('.orden-platos{width:100%;border-collapse:collapse;margin-bottom:24px}');
-  win.document.write('.orden-platos td{padding:10px 0;vertical-align:top}');
-  win.document.write('.plato-label{font-size:9px;letter-spacing:2px;color:#888;font-family:sans-serif;text-transform:uppercase;width:120px;padding-right:16px}');
-  win.document.write('.plato-val{font-size:15px;font-weight:700;font-family:sans-serif}');
-  win.document.write('.orden-platos tr{border-bottom:1px solid #f0ede8}');
-  win.document.write('.orden-bodega{background:#fffbf0;border-radius:8px;padding:16px 20px;margin-bottom:24px}');
-  win.document.write('.orden-bodega-title{font-size:9px;letter-spacing:2px;color:#b8965a;font-family:sans-serif;font-weight:700;text-transform:uppercase;margin-bottom:12px}');
-  win.document.write('.orden-bodega-wines{display:grid;grid-template-columns:1fr 1fr;gap:10px}');
-  win.document.write('.wine-item label{font-size:9px;letter-spacing:1px;color:#888;font-family:sans-serif;text-transform:uppercase;display:block}');
-  win.document.write('.wine-item strong{font-size:13px;font-family:sans-serif}');
-  win.document.write('.orden-alergias{border:2px solid #dc3545;border-radius:6px;padding:14px 18px;margin-bottom:24px}');
-  win.document.write('.alerg-title{font-size:11px;letter-spacing:2px;color:#dc3545;font-weight:700;font-family:sans-serif;margin-bottom:6px}');
-  win.document.write('.alerg-text{font-size:18px;font-weight:700;color:#dc3545;font-family:sans-serif}');
-  win.document.write('.orden-obs label{font-size:9px;letter-spacing:2px;color:#888;font-family:sans-serif;text-transform:uppercase;display:block;margin-bottom:4px}');
-  win.document.write('.orden-obs p{font-size:13px;font-family:sans-serif}');
-  win.document.write('.orden-footer{border-top:1px solid #e0dcd6;padding-top:12px;display:flex;justify-content:space-between;align-items:center;margin-top:20px}');
-  win.document.write('.orden-footer span{font-size:11px;color:#888;font-family:sans-serif}');
-  win.document.write('</style></head><body>');
-  win.document.write('<div class="orden-doc">');
-  win.document.write(body.innerHTML);
-  win.document.write('</div></body></html>');
-  win.document.close();
-  win.focus();
-  setTimeout(function(){ win.print(); }, 500);
 }
 
 function abrirOrdenPDF(r) {
